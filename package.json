@@ -1,0 +1,32 @@
+{
+    "name": "kagi-usage-deck",
+    "private": true,
+    "license": "GPL-3.0-or-later",
+    "scripts": {
+        "build": "rollup -c",
+        "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.ian.kagi-usage\"",
+        "test": "vitest run",
+        "typecheck": "tsc --noEmit",
+        "preview": "tsx scripts/preview.ts",
+        "icons": "tsx scripts/icons.ts"
+    },
+    "type": "module",
+    "devDependencies": {
+        "@elgato/cli": "^1.10.7",
+        "@resvg/resvg-js": "^2.6.2",
+        "@rollup/plugin-commonjs": "^29.0.2",
+        "@rollup/plugin-node-resolve": "^15.2.2",
+        "@rollup/plugin-terser": "^1.0.0",
+        "@rollup/plugin-typescript": "^12.1.0",
+        "@tsconfig/node24": "^24.0.6",
+        "@types/node": "~24.1.0",
+        "rollup": "^4.0.2",
+        "tslib": "^2.6.2",
+        "tsx": "^4.19.0",
+        "typescript": "^5.2.2",
+        "vitest": "^3.2.0"
+    },
+    "dependencies": {
+        "@elgato/streamdeck": "^3.0.8"
+    }
+}

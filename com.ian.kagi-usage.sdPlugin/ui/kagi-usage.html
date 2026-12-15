@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<title>Kagi usage settings</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+
+	<body>
+		<sdpi-item label="Kagi executable">
+			<sdpi-textfield setting="exePath" default="kagi.exe" placeholder="kagi.exe, or a full path" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Refresh (min)">
+			<sdpi-textfield setting="intervalMinutes" default="10" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="10 (minimum 1)" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Warning at (%)">
+			<sdpi-textfield setting="warnPct" default="75" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="75" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Critical at (%)">
+			<sdpi-textfield setting="critPct" default="90" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="90" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item>
+			<details class="sdpi-item-value">
+				<summary>Notes</summary>
+				<p>Press the key to refresh now. The refresh interval can't be less than 1 minute. At 100 % or more the bar is always red.</p>
+			</details>
+		</sdpi-item>
+	</body>
+</html>

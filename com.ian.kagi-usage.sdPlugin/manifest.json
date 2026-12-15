@@ -1,0 +1,44 @@
+{
+	"Name": "Kagi Usage",
+	"Version": "0.1.0.0",
+	"Author": "Ian",
+	"Actions": [
+		{
+			"Name": "Kagi usage",
+			"UUID": "com.ian.kagi-usage.usage",
+			"Icon": "imgs/actions/usage/icon",
+			"Tooltip": "Shows Kagi AI usage against your plan's limit. Press to refresh.",
+			"PropertyInspectorPath": "ui/kagi-usage.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/usage/key",
+					"ShowTitle": false
+				}
+			]
+		}
+	],
+	"Category": "Kagi Usage",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"CodePath": "bin/plugin.js",
+	"Description": "Shows Kagi AI usage from the Kagi CLI as a gauge on a key.",
+	"Icon": "imgs/plugin/marketplace",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "enabled"
+	},
+	"UUID": "com.ian.kagi-usage"
+}
