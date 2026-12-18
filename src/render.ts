@@ -5,33 +5,47 @@
  * so it stays sharp whatever the device's physical key resolution.
  */
 
-export const KEY_SIZE = 144;
+import type { Background } from "./settings";
+import {
+	estimateWidthEm,
+	fitFontSize,
+	formatAmount,
+	formatPercent,
+	KEY_SIZE,
+	pctLevel,
+	svgDoc,
+	text,
+	textAt,
+	type Theme,
+	THEMES,
+	type Thresholds,
+	updatingDot,
+} from "./svg";
+
+export { estimateWidthEm, fitFontSize, FONT_FAMILY, formatAmount, formatPercent, KEY_SIZE, type Thresholds, toDataUri } from "./svg";
 
 /** Header text at the top of the key. */
 export const HEADER = "KAGI AI";
 
+/** The yellow theme's colours, as named before themes existed. */
 export const COLOURS = {
-	/** Kagi yellow. */
-	background: "#FFB319",
-	/** Kagi graphite. */
-	text: "#191919",
-	/** Bar colours: Kagi's grass, orange and red, darkened to reach ≥ 3:1 contrast on the yellow. */
-	ok: "#2A6B2E",
-	warn: "#B4471A",
-	crit: "#9E1C1C",
-	/** Track: graphite at low opacity. */
-	trackOpacity: 0.16,
+	background: THEMES.yellow.background,
+	text: THEMES.yellow.text,
+	ok: THEMES.yellow.ok,
+	warn: THEMES.yellow.warn,
+	crit: THEMES.yellow.crit,
+	trackOpacity: THEMES.yellow.trackOpacity,
 } as const;
 
-/** Segoe UI ships with Windows; Semibold is selected through the weight. */
-export const FONT_FAMILY = "'Segoe UI', 'Segoe UI Variable', Arial, sans-serif";
+/** Shared by every state: the background, and the elapsed fraction of the period for the pace tick. */
+type Common = { updating?: boolean; background?: Background; paceFraction?: number | null };
 
-export type Thresholds = { warnPct: number; critPct: number };
-
-export type KeyState =
-	| { kind: "loading"; updating?: boolean }
-	| { kind: "ok"; usedUsd: number; percent: number; thresholds: Thresholds; daysLeft?: number | null; updating?: boolean }
-	| { kind: "error"; last?: { usedUsd: number; percent: number }; thresholds: Thresholds; updating?: boolean };
+export type KeyState = Common &
+	(
+		| { kind: "loading" }
+		| { kind: "ok"; usedUsd: number; percent: number; thresholds: Thresholds; daysLeft?: number | null }
+		| { kind: "error"; last?: { usedUsd: number; percent: number }; thresholds: Thresholds }
+	);
 
 const LAYOUT = {
 	margin: 14,
@@ -46,65 +60,31 @@ const LAYOUT = {
 } as const;
 
 /** Bar colour for a percentage. At or above 100 % it is always red. */
-export function barColour(percent: number, t: Thresholds): string {
-	if (percent >= 100 || percent >= t.critPct) return COLOURS.crit;
-	if (percent >= t.warnPct) return COLOURS.warn;
-	return COLOURS.ok;
+export function barColour(percent: number, t: Thresholds, theme: Theme = THEMES.yellow): string {
+	return theme[pctLevel(percent, t)];
 }
 
-export function formatAmount(usd: number): string {
-	return `$${usd.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
-export function formatPercent(percent: number): string {
-	return percent >= 1000 ? `${Math.round(percent)}%` : `${percent.toFixed(1)}%`;
-}
-
-/**
- * Approximate advance widths for Segoe UI Semibold, in ems. Digits are tabular in Segoe UI.
- * Slightly generous so the estimate errs on the side of shrinking.
- */
-function estimateWidthEm(text: string): number {
-	let w = 0;
-	for (const ch of text) {
-		if (ch >= "0" && ch <= "9") w += 0.56;
-		else if (ch === "$") w += 0.56;
-		else if (ch === "," || ch === ".") w += 0.25;
-		else if (ch === "%") w += 0.85;
-		else w += 0.65;
-	}
-	return w;
-}
-
-/** Largest font size (≤ max) at which the text fits in the given width. */
-export function fitFontSize(text: string, maxSize: number, width: number): number {
-	const size = width / estimateWidthEm(text);
-	return Math.floor(Math.min(maxSize, size) * 10) / 10;
-}
-
-function esc(s: string): string {
-	return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function textAt(x: number, y: number, size: number, weight: number, anchor: "start" | "middle" | "end", content: string, extra = ""): string {
-	return `<text x="${x}" y="${y}" font-family="${FONT_FAMILY}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" ${extra}>${esc(content)}</text>`;
-}
-
-function text(x: number, y: number, size: number, weight: number, content: string, extra = ""): string {
-	return textAt(x, y, size, weight, "middle", content, extra);
-}
-
-function bar(percent: number, colour: string, opacity = 1): string {
+function bar(theme: Theme, percent: number, colour: string, opacity = 1): string {
 	const { margin, barY, barHeight } = LAYOUT;
 	const width = KEY_SIZE - margin * 2;
 	const r = barHeight / 2;
-	const track = `<rect x="${margin}" y="${barY}" width="${width}" height="${barHeight}" rx="${r}" ry="${r}" fill="${COLOURS.text}" fill-opacity="${COLOURS.trackOpacity}"/>`;
+	const track = `<rect x="${margin}" y="${barY}" width="${width}" height="${barHeight}" rx="${r}" ry="${r}" fill="${theme.track}" fill-opacity="${theme.trackOpacity}"/>`;
 	const clamped = Math.min(100, Math.max(0, percent));
 	const fillW = Math.round((width * clamped) / 100 * 10) / 10;
 	if (fillW <= 0) return track;
 	const fr = Math.min(r, fillW / 2);
 	const fill = `<rect x="${margin}" y="${barY}" width="${fillW}" height="${barHeight}" rx="${fr}" ry="${fr}" fill="${colour}" fill-opacity="${opacity}"/>`;
 	return track + fill;
+}
+
+/**
+ * "Where you should be by today": a tick across the bar at the elapsed fraction of the period,
+ * with a halo in the background colour so it shows on the fill as well as the track.
+ */
+export function paceTick(theme: Theme, fraction: number): string {
+	const { margin, barY, barHeight } = LAYOUT;
+	const x = Math.round((margin + (KEY_SIZE - margin * 2) * Math.min(1, Math.max(0, fraction))) * 10) / 10;
+	return `<rect class="pace" x="${x - 1}" y="${barY - 4}" width="2" height="${barHeight + 8}" fill="${theme.text}" stroke="${theme.background}" stroke-width="1"/>`;
 }
 
 /** Gap kept between the percentage and the days count, in px. */
@@ -114,10 +94,10 @@ const BOTTOM_GAP = 8;
  * Percentage, plus days until renewal when known. With days, the percentage is aligned to the
  * left end of the bar and the days to the right end; without, the percentage is centred.
  */
-function bottomRow(pctText: string, over: boolean, daysLeft: number | null | undefined): string {
+function bottomRow(theme: Theme, pctText: string, over: boolean, daysLeft: number | null | undefined): string {
 	const { margin, percentY, percentSize } = LAYOUT;
 	const weight = over ? 700 : 600;
-	const pctFill = `fill="${over ? COLOURS.crit : COLOURS.text}"`;
+	const pctFill = `fill="${over ? theme.crit : theme.text}"`;
 	if (daysLeft === null || daysLeft === undefined) {
 		return text(KEY_SIZE / 2, percentY, percentSize, weight, pctText, pctFill);
 	}
@@ -126,53 +106,46 @@ function bottomRow(pctText: string, over: boolean, daysLeft: number | null | und
 	// Shrink both together if they wouldn't fit side by side (not expected for a yearly plan).
 	const size = Math.min(percentSize, fitFontSize(`${pctText}${daysText}`, percentSize, inner - BOTTOM_GAP));
 	const pct = textAt(margin, percentY, size, weight, "start", pctText, pctFill);
-	const days = textAt(KEY_SIZE - margin, percentY, size, 600, "end", daysText, `fill="${COLOURS.text}" fill-opacity="0.75"`);
+	const days = textAt(KEY_SIZE - margin, percentY, size, 600, "end", daysText, `fill="${theme.text}" fill-opacity="0.75"`);
 	return pct + days;
 }
 
-/** Small dot in the top-right corner while a refresh is running. */
-function updatingDot(): string {
-	return `<circle cx="${KEY_SIZE - 14}" cy="14" r="5" fill="${COLOURS.text}" fill-opacity="0.55"/>`;
-}
-
 export function renderKeySvg(state: KeyState): string {
+	const theme = THEMES[state.background ?? "yellow"];
 	const { margin } = LAYOUT;
 	const c = KEY_SIZE / 2;
 	const inner = KEY_SIZE - margin * 2;
+	const fg = `fill="${theme.text}"`;
+	const tick = state.paceFraction === null || state.paceFraction === undefined ? "" : paceTick(theme, state.paceFraction);
 	const parts: string[] = [];
 
-	parts.push(`<rect width="${KEY_SIZE}" height="${KEY_SIZE}" fill="${COLOURS.background}"/>`);
-	parts.push(text(c, LAYOUT.labelY, LAYOUT.labelSize, 700, HEADER, `letter-spacing="3" fill="${COLOURS.text}"`));
+	parts.push(`<rect width="${KEY_SIZE}" height="${KEY_SIZE}" fill="${theme.background}"/>`);
+	parts.push(text(c, LAYOUT.labelY, LAYOUT.labelSize, 700, HEADER, `letter-spacing="3" fill="${theme.header}"`));
 
 	if (state.kind === "loading") {
-		parts.push(text(c, LAYOUT.amountY, LAYOUT.amountMaxSize, 600, "…", `fill="${COLOURS.text}"`));
-		parts.push(bar(0, COLOURS.ok));
+		parts.push(text(c, LAYOUT.amountY, LAYOUT.amountMaxSize, 600, "…", fg));
+		parts.push(bar(theme, 0, theme.ok));
 	} else if (state.kind === "ok") {
 		const amount = formatAmount(state.usedUsd);
-		const colour = barColour(state.percent, state.thresholds);
+		const colour = barColour(state.percent, state.thresholds, theme);
 		const over = state.percent >= 100;
-		parts.push(text(c, LAYOUT.amountY, fitFontSize(amount, LAYOUT.amountMaxSize, inner), 600, amount, `fill="${COLOURS.text}"`));
-		parts.push(bar(state.percent, colour));
-		parts.push(bottomRow(formatPercent(state.percent), over, state.daysLeft));
+		parts.push(text(c, LAYOUT.amountY, fitFontSize(amount, LAYOUT.amountMaxSize, inner), 600, amount, fg));
+		parts.push(bar(theme, state.percent, colour) + tick);
+		parts.push(bottomRow(theme, formatPercent(state.percent), over, state.daysLeft));
 	} else {
-		parts.push(text(c, LAYOUT.amountY, LAYOUT.amountMaxSize, 700, "ERR", `fill="${COLOURS.text}" letter-spacing="2"`));
+		parts.push(text(c, LAYOUT.amountY, LAYOUT.amountMaxSize, 700, "ERR", `${fg} letter-spacing="2"`));
 		if (state.last) {
-			const colour = barColour(state.last.percent, state.thresholds);
-			parts.push(bar(state.last.percent, colour, 0.45));
+			const colour = barColour(state.last.percent, state.thresholds, theme);
+			parts.push(bar(theme, state.last.percent, colour, 0.45) + tick);
 			const label = `${formatAmount(state.last.usedUsd)} · ${formatPercent(state.last.percent)}`;
-			parts.push(text(c, LAYOUT.percentY, fitFontSize(label, 16, inner), 600, label, `fill="${COLOURS.text}" fill-opacity="0.75"`));
+			parts.push(text(c, LAYOUT.percentY, fitFontSize(label, 16, inner), 600, label, `${fg} fill-opacity="0.75"`));
 		} else {
-			parts.push(bar(0, COLOURS.ok));
-			parts.push(text(c, LAYOUT.percentY, 15, 600, "no data", `fill="${COLOURS.text}" fill-opacity="0.75"`));
+			parts.push(bar(theme, 0, theme.ok));
+			parts.push(text(c, LAYOUT.percentY, 15, 600, "no data", `${fg} fill-opacity="0.75"`));
 		}
 	}
 
-	if (state.updating) parts.push(updatingDot());
+	if (state.updating) parts.push(updatingDot(theme));
 
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${KEY_SIZE}" height="${KEY_SIZE}" viewBox="0 0 ${KEY_SIZE} ${KEY_SIZE}">${parts.join("")}</svg>`;
-}
-
-/** SVG as a data URI, URL-encoded as the SDK expects for `setImage`. */
-export function toDataUri(svg: string): string {
-	return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+	return svgDoc(parts);
 }

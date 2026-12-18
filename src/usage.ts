@@ -11,6 +11,8 @@ export type Usage = {
 	percent: number;
 	/** Renewal date as "YYYY-MM-DD"; null when missing or not a valid date. */
 	nextRenewal: string | null;
+	/** kagi-cli's `usage_period`, e.g. "December 2025", when present. Logged only: its meaning isn't documented. */
+	usagePeriod: string | null;
 };
 
 /** Returns the date if it is a real "YYYY-MM-DD" calendar date, else null. */
@@ -82,5 +84,7 @@ export function parseUsage(stdout: string): ParseResult {
 	// Optional: a missing or bad renewal date just hides the days count.
 	const nextRenewal = validDate(data.next_renewal);
 
-	return { ok: true, usage: { plan, usedUsd: used, limitUsd: limit, percent: usagePercent(used, limit), nextRenewal } };
+	const usagePeriod = typeof data.usage_period === "string" && data.usage_period.trim() !== "" ? data.usage_period.trim() : null;
+
+	return { ok: true, usage: { plan, usedUsd: used, limitUsd: limit, percent: usagePercent(used, limit), nextRenewal, usagePeriod } };
 }

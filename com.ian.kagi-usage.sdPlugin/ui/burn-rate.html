@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<title>Burn rate settings</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+
+	<body>
+		<sdpi-item label="Kagi executable">
+			<sdpi-textfield setting="exePath" default="kagi.exe" placeholder="kagi.exe, or a full path" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Refresh (min)">
+			<sdpi-textfield setting="intervalMinutes" default="10" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="10 (minimum 1)" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Billing period">
+			<sdpi-select setting="billingPeriod" global default="yearly">
+				<option value="yearly">Yearly</option>
+				<option value="monthly">Monthly</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item label="Background">
+			<sdpi-select setting="background" default="yellow">
+				<option value="yellow">Kagi yellow</option>
+				<option value="graphite">Graphite</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item label="Mode">
+			<sdpi-select setting="burnMode" default="avg">
+				<option value="avg">Average since renewal</option>
+				<option value="7d">Last 7 days</option>
+				<option value="30d">Last 30 days</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item label="Warning at (%)">
+			<sdpi-textfield setting="warnPct" default="75" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="75" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Critical at (%)">
+			<sdpi-textfield setting="critPct" default="90" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="90" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item>
+			<details class="sdpi-item-value">
+				<summary>Notes</summary>
+				<p>A short press cycles the mode; hold the key for half a second to refresh. The bar runs from nothing to twice the budget rate, which the tick marks; its colour follows the projected percentage at renewal. The 7-day and 30-day rates need that many days of history, which the plugin collects from its own readings.</p>
+				<p>The billing period is shared by all Kagi keys. Every key using the same executable shares one reading, so adding keys doesn't add calls to Kagi.</p>
+			</details>
+		</sdpi-item>
+	</body>
+</html>

@@ -1,13 +1,13 @@
 {
 	"Name": "Kagi Usage",
-	"Version": "0.1.0.0",
+	"Version": "0.2.0.0",
 	"Author": "Ian",
 	"Actions": [
 		{
 			"Name": "Kagi usage",
 			"UUID": "com.ian.kagi-usage.usage",
 			"Icon": "imgs/actions/usage/icon",
-			"Tooltip": "Shows Kagi AI usage against your plan's limit. Press to refresh.",
+			"Tooltip": "Shows Kagi AI usage against your plan's limit, with a tick where you should be by today. Press to refresh.",
 			"PropertyInspectorPath": "ui/kagi-usage.html",
 			"Controllers": [
 				"Keypad"
@@ -19,12 +19,97 @@
 					"ShowTitle": false
 				}
 			]
+		},
+		{
+			"Name": "Burn rate",
+			"UUID": "com.ian.kagi-usage.burn-rate",
+			"Icon": "imgs/actions/burn-rate/icon",
+			"Tooltip": "Kagi AI spend per day. Press to change between the average since renewal, the last 7 days and the last 30 days; hold to refresh.",
+			"PropertyInspectorPath": "ui/burn-rate.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/burn-rate/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Runs out",
+			"UUID": "com.ian.kagi-usage.runs-out",
+			"Icon": "imgs/actions/runs-out/icon",
+			"Tooltip": "When Kagi AI credit runs out at the current rate, against renewal. Press to refresh.",
+			"PropertyInspectorPath": "ui/runs-out.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/runs-out/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "By renewal",
+			"UUID": "com.ian.kagi-usage.by-renewal",
+			"Icon": "imgs/actions/by-renewal/icon",
+			"Tooltip": "Projected Kagi AI spend at renewal. Press to refresh.",
+			"PropertyInspectorPath": "ui/by-renewal.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/by-renewal/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Forecast chart",
+			"UUID": "com.ian.kagi-usage.forecast",
+			"Icon": "imgs/actions/forecast/icon",
+			"Tooltip": "Kagi AI spend over the billing period, actual and projected, against the limit. Press to refresh.",
+			"PropertyInspectorPath": "ui/forecast.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/forecast/key",
+					"ShowTitle": false
+				}
+			]
+		},
+		{
+			"Name": "Daily spend",
+			"UUID": "com.ian.kagi-usage.sparkline",
+			"Icon": "imgs/actions/sparkline/icon",
+			"Tooltip": "Kagi AI spend per day over the last 30 days. Press to refresh.",
+			"PropertyInspectorPath": "ui/sparkline.html",
+			"Controllers": [
+				"Keypad"
+			],
+			"UserTitleEnabled": false,
+			"States": [
+				{
+					"Image": "imgs/actions/sparkline/key",
+					"ShowTitle": false
+				}
+			]
 		}
 	],
 	"Category": "Kagi Usage",
 	"CategoryIcon": "imgs/plugin/category-icon",
 	"CodePath": "bin/plugin.js",
-	"Description": "Shows Kagi AI usage from the Kagi CLI as a gauge on a key.",
+	"Description": "Shows Kagi AI usage from the Kagi CLI on keys: a gauge, burn rate, forecasts and daily spend.",
 	"Icon": "imgs/plugin/marketplace",
 	"SDKVersion": 3,
 	"Software": {

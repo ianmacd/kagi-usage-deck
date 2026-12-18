@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<title>Runs out settings</title>
+		<meta charset="utf-8" />
+		<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+	</head>
+
+	<body>
+		<sdpi-item label="Kagi executable">
+			<sdpi-textfield setting="exePath" default="kagi.exe" placeholder="kagi.exe, or a full path" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Refresh (min)">
+			<sdpi-textfield setting="intervalMinutes" default="10" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="10 (minimum 1)" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item label="Billing period">
+			<sdpi-select setting="billingPeriod" global default="yearly">
+				<option value="yearly">Yearly</option>
+				<option value="monthly">Monthly</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item label="Background">
+			<sdpi-select setting="background" default="yellow">
+				<option value="yellow">Kagi yellow</option>
+				<option value="graphite">Graphite</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item label="Amber within (days)">
+			<sdpi-textfield setting="warnDays" default="30" pattern="^[0-9]+$" placeholder="30" required></sdpi-textfield>
+		</sdpi-item>
+
+		<sdpi-item>
+			<details class="sdpi-item-value">
+				<summary>Notes</summary>
+				<p>Projects from the average rate since renewal. Green if the credit lasts beyond renewal, amber if it runs out within the number of days above before renewal, red if earlier. Shows “too early” for the first 7 days of a period. Press to refresh.</p>
+				<p>The billing period is shared by all Kagi keys. Every key using the same executable shares one reading, so adding keys doesn't add calls to Kagi.</p>
+			</details>
+		</sdpi-item>
+	</body>
+</html>

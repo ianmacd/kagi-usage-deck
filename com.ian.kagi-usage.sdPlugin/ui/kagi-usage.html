@@ -15,6 +15,20 @@
 			<sdpi-textfield setting="intervalMinutes" default="10" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="10 (minimum 1)" required></sdpi-textfield>
 		</sdpi-item>
 
+		<sdpi-item label="Billing period">
+			<sdpi-select setting="billingPeriod" global default="yearly">
+				<option value="yearly">Yearly</option>
+				<option value="monthly">Monthly</option>
+			</sdpi-select>
+		</sdpi-item>
+
+		<sdpi-item label="Background">
+			<sdpi-select setting="background" default="yellow">
+				<option value="yellow">Kagi yellow</option>
+				<option value="graphite">Graphite</option>
+			</sdpi-select>
+		</sdpi-item>
+
 		<sdpi-item label="Warning at (%)">
 			<sdpi-textfield setting="warnPct" default="75" pattern="^[0-9]+(\.[0-9]+)?$" placeholder="75" required></sdpi-textfield>
 		</sdpi-item>
@@ -26,7 +40,8 @@
 		<sdpi-item>
 			<details class="sdpi-item-value">
 				<summary>Notes</summary>
-				<p>Press the key to refresh now. The refresh interval can't be less than 1 minute. At 100 % or more the bar is always red.</p>
+				<p>Press the key to refresh now. The refresh interval can't be less than 1 minute. At 100 % or more the bar is always red. The tick on the bar shows where you would be by today at an even rate.</p>
+				<p>The billing period is shared by all Kagi keys. Every key using the same executable shares one reading, so adding keys doesn't add calls to Kagi.</p>
 			</details>
 		</sdpi-item>
 	</body>
