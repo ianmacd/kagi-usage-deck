@@ -1,7 +1,7 @@
 {
 	"Name": "Kagi Usage",
 	"Version": "0.2.0.0",
-	"Author": "Ian",
+	"Author": "Ian Macdonald",
 	"Actions": [
 		{
 			"Name": "Kagi usage",
@@ -122,8 +122,7 @@
 		}
 	],
 	"Nodejs": {
-		"Version": "24",
-		"Debug": "enabled"
+		"Version": "24"
 	},
 	"UUID": "com.ian.kagi-usage"
 }

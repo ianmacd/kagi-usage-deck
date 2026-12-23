@@ -5,6 +5,7 @@
     "scripts": {
         "build": "rollup -c",
         "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.ian.kagi-usage\"",
+        "pack": "npm run build && streamdeck pack com.ian.kagi-usage.sdPlugin --output dist --force --no-update-check",
         "test": "vitest run",
         "typecheck": "tsc --noEmit",
         "preview": "tsx scripts/preview.ts",

@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { barColour, COLOURS, FONT_FAMILY, fitFontSize, formatAmount, formatPercent, HEADER, KEY_SIZE, renderKeySvg } from "../src/render";
 import { resolveSettings } from "../src/settings";
+import { MEASURING_FONTS } from "./fonts";
 
 const t = { warnPct: 50, critPct: 80 };
 
 /** Measures rendered text width with real system fonts (Segoe UI on Windows). */
 function measure(text: string, size: number, weight = 600): number {
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="100"><text x="10" y="60" font-family="${FONT_FAMILY}" font-size="${size}" font-weight="${weight}">${text}</text></svg>`;
-	const box = new Resvg(svg, { font: { loadSystemFonts: true } }).getBBox();
+	const box = new Resvg(svg, { font: MEASURING_FONTS }).getBBox();
 	return box?.width ?? 0;
 }
 
@@ -130,7 +131,7 @@ describe("header", () => {
 
 	it("fits and stays clear of the updating dot", () => {
 		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${KEY_SIZE}" height="${KEY_SIZE}"><text x="72" y="30" font-family="${FONT_FAMILY}" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="3">${HEADER}</text></svg>`;
-		const b = new Resvg(svg, { font: { loadSystemFonts: true } }).getBBox()!;
+		const b = new Resvg(svg, { font: MEASURING_FONTS }).getBBox()!;
 		expect(b.x).toBeGreaterThanOrEqual(14);
 		// The dot is a radius-5 circle centred 14 px in from the top-right corner.
 		expect(b.x + b.width).toBeLessThan(KEY_SIZE - 14 - 5 - 4);

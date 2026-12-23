@@ -43,7 +43,6 @@ This project isn't affiliated with Kagi Inc. or Elgato.
 
 - Windows 10 or later
 - Stream Deck app 7.1 or later
-- [Node.js](https://nodejs.org) 24 or later and npm, to build the plugin
 - **[kagi-cli](https://github.com/Microck/kagi-cli)**, set up with your Kagi session key (see below)
 
 ## 1. Install kagi-cli and give it your session key
@@ -106,37 +105,18 @@ You should see JSON that includes `plan`, `ai_cost.used_usd`, `ai_cost.limit_usd
 > kagi-cli is updated. Kagi also discourages automated use of session sign-in. Keep the refresh
 > interval sensible; the default is 10 minutes.
 
-## 2. Build and install the plugin
+## 2. Install the plugin
 
-```powershell
-git clone https://github.com/ianmacd/kagi-usage-deck.git
-```
+1. Download
+   [`com.ian.kagi-usage.streamDeckPlugin`](https://github.com/ianmacd/kagi-usage-deck/releases/latest/download/com.ian.kagi-usage.streamDeckPlugin)
+   from the [latest release](https://github.com/ianmacd/kagi-usage-deck/releases/latest).
+2. Double-click it, and confirm the installation in the Stream Deck app.
+3. Drag the actions from the **Kagi Usage** category onto keys.
 
-```powershell
-cd kagi-usage-deck
-```
+If you added `kagi.exe` to your `PATH` while the Stream Deck app was running, quit and reopen the
+app so that the plugin can find it.
 
-```powershell
-npm install
-```
-
-```powershell
-npm run build
-```
-
-```powershell
-npx streamdeck link com.ian.kagi-usage.sdPlugin
-```
-
-Then quit and reopen the Stream Deck app. It only loads newly linked plugins when it starts.
-The actions are then in the **Kagi Usage** category. Drag them onto keys.
-
-`streamdeck link` links the app to this folder rather than copying the plugin, so keep the folder.
-After changing the code, run `npm run build`, then restart the plugin:
-
-```powershell
-npx streamdeck restart com.ian.kagi-usage
-```
+To build the plugin yourself instead, see [Development](#development).
 
 ## Settings
 
@@ -181,6 +161,44 @@ Logs are written to `com.ian.kagi-usage.sdPlugin\logs`.
 
 ## Development
 
+You need [Node.js](https://nodejs.org) 24 or later and npm.
+
+### Build and link
+
+```powershell
+git clone https://github.com/ianmacd/kagi-usage-deck.git
+```
+
+```powershell
+cd kagi-usage-deck
+```
+
+```powershell
+npm install
+```
+
+```powershell
+npm run build
+```
+
+```powershell
+npx streamdeck link com.ian.kagi-usage.sdPlugin
+```
+
+Then quit and reopen the Stream Deck app. It only loads newly linked plugins when it starts.
+
+`streamdeck link` links the app to this folder rather than copying the plugin, so keep the folder.
+After changing the code, run `npm run build`, then restart the plugin:
+
+```powershell
+npx streamdeck restart com.ian.kagi-usage
+```
+
+To attach a debugger, add `"Debug": "enabled"` to `Nodejs` in the manifest. Take it out again
+before making a release.
+
+### Other commands
+
 ```powershell
 npm test
 ```
@@ -197,12 +215,18 @@ npm run preview
 npm run watch
 ```
 
+```powershell
+npm run pack
+```
+
 - `npm test` runs the unit tests: the parser, the period and forecast maths, the history, the
   shared store, and the drawing, including text fit measured with the real fonts.
 - `npm run preview` writes PNGs of every action in good, close and bad cases on both backgrounds,
   plus the notices, to `previews/`. `npx tsx scripts/preview.ts --docs` also updates
   `docs/key-states.png`.
 - `npm run watch` rebuilds and restarts the plugin when you change the source.
+- `npm run pack` builds the plugin and writes the installer, `com.ian.kagi-usage.streamDeckPlugin`,
+  to `dist/`.
 - `npm run icons` regenerates the plugin's icons.
 
 | File | What it does |

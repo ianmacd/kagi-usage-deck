@@ -7,6 +7,7 @@ import { type ActionKind, type KeyData, renderAction } from "../src/keys";
 import { HEADER_SPACING } from "../src/render-forecast";
 import { BURN_MODES, type KagiSettings, type LastGood, resolveSettings } from "../src/settings";
 import { FONT_FAMILY, KEY_SIZE, MARGIN, THEMES } from "../src/svg";
+import { MEASURING_FONTS } from "./fonts";
 
 const NOW = new Date(2026, 11, 18, 12);
 const KINDS: ActionKind[] = ["usage", "burn-rate", "runs-out", "by-renewal", "forecast", "sparkline"];
@@ -172,12 +173,21 @@ describe("states shared by every key", () => {
 
 // ── Text fit, measured with the real fonts ──────────────────────────────────
 
-/** Every <text> in the SVG, rendered alone: its left and right edges. */
-function textBoxes(svg: string): { content: string; left: number; right: number }[] {
+type Box = { content: string; left: number; right: number };
+const measured = new Map<string, Box>();
+
+/** Every <text> in the SVG, rendered alone: its left and right edges. Colour doesn't affect the size. */
+function textBoxes(svg: string): Box[] {
 	return [...svg.matchAll(/<text [^>]*>[^<]*<\/text>/g)].map(([el]) => {
-		const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${KEY_SIZE}" height="${KEY_SIZE}">${el}</svg>`;
-		const b = new Resvg(doc, { font: { loadSystemFonts: true } }).getBBox();
-		return { content: />([^<]*)</.exec(el)![1], left: b?.x ?? 0, right: (b?.x ?? 0) + (b?.width ?? 0) };
+		const key = el.replace(/ fill(-opacity)?="[^"]*"/g, "");
+		let box = measured.get(key);
+		if (!box) {
+			const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${KEY_SIZE}" height="${KEY_SIZE}">${key}</svg>`;
+			const b = new Resvg(doc, { font: MEASURING_FONTS }).getBBox();
+			box = { content: />([^<]*)</.exec(el)![1], left: b?.x ?? 0, right: (b?.x ?? 0) + (b?.width ?? 0) };
+			measured.set(key, box);
+		}
+		return box;
 	});
 }
 
